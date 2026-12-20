@@ -35,6 +35,7 @@ test('browse, add to cart, change quantity and remove @mobile', async ({ page })
 
   await page.getByRole('button', { name: 'Increase quantity' }).click();
   await expect(page.getByTestId('subtotal')).toHaveText('€56.00');
+  await expect(page.getByTestId('cart-status')).toHaveText('Cart updated.');
 
   await page.getByRole('button', { name: /Remove/ }).click();
   await expect(page.getByText('Your cart is empty.')).toBeVisible();
@@ -51,7 +52,7 @@ test('switching market keeps the page and changes language and currency', async 
   const price = page.getByTestId('price').filter({ visible: true });
   await expect(price).toContainText('£');
 
-  await page.getByText('GB · GBP').click();
+  await page.getByText('en · GB · GBP').click();
   await page.getByRole('link', { name: 'Deutschland · Deutsch · EUR' }).click();
   await expect(page).toHaveURL(/\/de-de\/products\/washed-linen-duvet-cover$/);
   await expect(page.locator('html')).toHaveAttribute('lang', 'de-DE');
@@ -80,4 +81,38 @@ test('an unknown product shows the not-found page with noindex', async ({ page }
   await page.goto('/en-de/products/does-not-exist');
   await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
   await expect(page.locator('meta[name="robots"][content*="noindex"]').first()).toBeAttached();
+});
+
+test('removing one of several lines announces it and moves focus to the cart heading', async ({ page }) => {
+  for (const handle of ['arc-stoneware-mug', 'washed-linen-duvet-cover']) {
+    await page.goto(`/en-de/products/${handle}`);
+    await page.getByRole('button', { name: 'Add to cart' }).click();
+    await expect(page.getByRole('status')).toHaveText('Added to your cart.');
+  }
+  await page.goto('/en-de/cart');
+  await expect(page.getByTestId('cart-line')).toHaveCount(2);
+  await page.getByRole('button', { name: /^Remove\W+Arc Stoneware Mug$/ }).click();
+  await expect(page.getByTestId('cart-line')).toHaveCount(1);
+  await expect(page.getByTestId('cart-status')).toHaveText('Item removed from your cart.');
+  await expect(page.getByRole('heading', { level: 1, name: 'Cart' })).toBeFocused();
+});
+
+test('the market menu closes with Escape and keeps the sort order when switching', async ({ page }) => {
+  await page.goto('/en-de/collections/all?sort=price-asc');
+  const summary = page.getByText('en · DE · EUR');
+  await summary.click();
+  const german = page.getByRole('link', { name: 'Deutschland · Deutsch · EUR' });
+  await expect(german).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(german).toBeHidden();
+  await expect(summary).toBeFocused();
+
+  await summary.click();
+  await german.click();
+  await expect(page).toHaveURL(/\/de-de\/collections\/all\?sort=price-asc$/);
+});
+
+test('a stray file path ends in a 404, not an error', async ({ request }) => {
+  const response = await request.get('/favicon.ico');
+  expect(response.status()).toBe(404);
 });

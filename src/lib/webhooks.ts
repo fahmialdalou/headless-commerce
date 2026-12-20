@@ -1,9 +1,9 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 
-/** Shopify signs the raw body with the app's client secret: base64(HMAC-SHA256(body)). */
-export function verifyShopifyHmac(rawBody: string, signature: string | null, secret: string): boolean {
+/** Shopify signs the raw body bytes with the app's client secret: base64(HMAC-SHA256(body)). */
+export function verifyShopifyHmac(rawBody: Buffer | string, signature: string | null, secret: string): boolean {
   if (!signature || !secret) return false;
-  const expected = createHmac('sha256', secret).update(rawBody, 'utf8').digest();
+  const expected = createHmac('sha256', secret).update(rawBody).digest();
   const received = Buffer.from(signature, 'base64');
   return received.length === expected.length && timingSafeEqual(received, expected);
 }
