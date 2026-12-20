@@ -1,0 +1,10 @@
+node_modules
+.next
+.git
+test-results
+playwright-report
+coverage
+.env
+.env.local
+AGENTS.md
+CLAUDE.md
