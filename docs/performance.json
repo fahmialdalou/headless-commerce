@@ -1,0 +1,36 @@
+{
+  "measuredAt": "2026-12-20T11:42:59.745Z",
+  "method": "Playwright 5 runs per page (median), Pixel 7 emulation, 4x CPU slowdown, 150 ms RTT, 1.6 Mbps down, cache disabled, production build on localhost",
+  "rows": [
+    {
+      "path": "/en-de",
+      "ttfb": 150.90000000596046,
+      "fcp": 468,
+      "lcp": 468,
+      "cls": 0,
+      "tbt": 0,
+      "jsKb": 146.982421875,
+      "totalKb": 185.28125
+    },
+    {
+      "path": "/en-de/collections/all",
+      "ttfb": 150.7999999821186,
+      "fcp": 452,
+      "lcp": 740,
+      "cls": 0,
+      "tbt": 0,
+      "jsKb": 146.982421875,
+      "totalKb": 207.1953125
+    },
+    {
+      "path": "/de-de/products/washed-linen-duvet-cover",
+      "ttfb": 150.7999999821186,
+      "fcp": 460,
+      "lcp": 760,
+      "cls": 0,
+      "tbt": 0,
+      "jsKb": 153.904296875,
+      "totalKb": 195.0400390625
+    }
+  ]
+}
