@@ -23,5 +23,5 @@ The shop sells in Germany (German and English), the United Kingdom and the Unite
 
 ## Consequences
 
-- Unknown first segments never reach the root layout, because the proxy redirects them under a market. The layout still calls `notFound()` as a fallback.
+- Unknown first segments are redirected under a market by the proxy. Paths the proxy skips (assets) can still reach the root layout with a bogus market; it calls `notFound()`, and `global-not-found.tsx` renders the 404 because a dynamic root layout cannot compose one.
 - Adding a market is one entry in `src/lib/markets.ts` plus a price list in the catalogue.

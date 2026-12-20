@@ -48,7 +48,10 @@ jobs:
       - name: Performance budget (lab, throttled)
         run: |
           pnpm start --port 3100 &
+          server=$!
+          trap 'kill $server' EXIT
           for _ in $(seq 30); do curl -sf -o /dev/null http://localhost:3100/en-de && break; sleep 1; done
+          curl -sf -o /dev/null http://localhost:3100/en-de || { echo "server did not start"; exit 1; }
           RUNS=3 pnpm measure
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -63,3 +66,9 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: docker build -t storefront .
+      - name: Smoke-test the image as a non-root user
+        run: |
+          docker run -d --name storefront -p 3000:3000 storefront
+          for _ in $(seq 30); do curl -sf -o /dev/null http://localhost:3000/en-de && break; sleep 1; done
+          curl -sf -o /dev/null http://localhost:3000/en-de
+          test "$(docker exec storefront id -u)" != "0"

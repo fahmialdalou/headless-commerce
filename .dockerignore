@@ -4,6 +4,8 @@ node_modules
 test-results
 playwright-report
 coverage
+*.tsbuildinfo
+docs
 .env
 .env.local
 AGENTS.md

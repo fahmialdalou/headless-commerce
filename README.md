@@ -18,8 +18,8 @@ SHOPIFY_STORE_DOMAIN=mock.shop pnpm dev
 ## What it shows
 
 - **Four markets, one codebase.** `de-de`, `en-de`, `en-gb`, `en-us`: German and English, EUR, GBP and USD price lists. The market is the root URL segment and becomes Shopify's `@inContext(country, language)`. First-time visitors are redirected by cookie, CDN country and `Accept-Language`.
-- **Prerendered catalogue, streamed cart.** Product and collection pages for every market are built ahead of time and cached with tags. Only the cart is rendered per request, inside `<Suspense>`. A signed Shopify webhook invalidates exactly the tags that changed.
-- **A real Storefront API integration.** Eleven GraphQL operations, validated against the 2026-07 schema and exercised live against [mock.shop](https://mock.shop) by `pnpm check:shopify`. There is no SDK; it uses plain `fetch` with an 8 s timeout and typed errors.
+- **Prerendered catalogue, streamed cart.** Product and collection pages for every market are built ahead of time and cached with tags. Only the cart and sorted listings are rendered per request, inside `<Suspense>`. A signed Shopify webhook invalidates the tags for what changed: one collection, or the product catalogue as a whole.
+- **A real Storefront API integration.** Thirteen GraphQL operations, validated against the 2026-07 schema. `pnpm check:shopify` runs every one of them live against [mock.shop](https://mock.shop) with assertions, including the cart moving between countries. There is no SDK; it uses plain `fetch` with an 8 s timeout and typed errors.
 - **SEO that matches the markets.** Self-referencing canonicals, `hreflang` for every market plus `x-default`, a sitemap with alternates, `ProductGroup` JSON-LD with one offer per variant in the market currency, and breadcrumbs. Cart and checkout are `noindex`.
 - **Accessible by test, not by claim.** axe checks WCAG 2.2 AA on desktop and mobile in CI. Writing those tests found and fixed real contrast failures (3.83:1 muted text).
 
@@ -33,9 +33,9 @@ Production build, emulated Pixel 7, 4× CPU slowdown, 150 ms RTT, 1.6 Mbps, medi
 
 | Page       | LCP    | CLS | JS     |
 | ---------- | ------ | --- | ------ |
-| Home       | 468 ms | 0   | 147 KB |
-| Collection | 740 ms | 0   | 147 KB |
-| Product    | 760 ms | 0   | 154 KB |
+| Home       | 480 ms | 0   | 157 KB |
+| Collection | 748 ms | 0   | 157 KB |
+| Product    | 744 ms | 0   | 164 KB |
 
 These are lab numbers on light demo images, not field data. CI fails the build above LCP 2.5 s, CLS 0.1 or 200 KB of JavaScript.
 
@@ -70,11 +70,11 @@ Details, caching table and failure handling: [docs/architecture.md](docs/archite
 
 ```bash
 pnpm lint && pnpm typecheck && pnpm format:check
-pnpm test          # 30 unit tests: markets, money, demo provider and cart tampering, Shopify contract, webhooks, SEO
-pnpm build && pnpm test:e2e   # 21 Playwright tests incl. axe on desktop and mobile
+pnpm test          # 43 unit tests: markets, money, demo provider and cart tampering, Shopify contract, webhooks, SEO
+pnpm build && pnpm test:e2e   # 24 Playwright tests incl. axe on desktop and mobile
 pnpm measure       # lab performance with budgets (needs a running production server on :3100)
 pnpm check:shopify # live Storefront API contract check (mock.shop by default)
-docker compose up --build   # read-only, non-root container
+docker compose up --build   # non-root container, no added capabilities
 ```
 
 ## Configuration

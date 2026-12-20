@@ -39,13 +39,13 @@ flowchart LR
 
 ## Failure handling
 
-| Failure                          | Behaviour                                                                                                                             |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Storefront API down during build | The build fails. A storefront that would deploy empty is worse than a failed deploy.                                                  |
-| Storefront API down at runtime   | Cached pages keep serving. Uncached reads hit the route's error boundary with a retry button.                                         |
-| Cart API error                   | The add-to-cart form reports an error in a live region; the page stays usable. An unreadable cart cookie is treated as an empty cart. |
-| Invalid webhook signature        | `401`, nothing invalidated. Missing secret → `503` so a misconfiguration is visible.                                                  |
-| Unknown product handle           | Not-found page with `noindex` and status 200 ([ADR 5](decisions/0005-soft-404-for-streamed-pages.md)).                                |
+| Failure                          | Behaviour                                                                                                                                                                             |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Storefront API down during build | The build fails. A storefront that would deploy empty is worse than a failed deploy.                                                                                                  |
+| Storefront API down at runtime   | Cached pages keep serving. Uncached page reads hit the route's error boundary with a retry button; the navigation renders without collections; `global-error` covers the root layout. |
+| Cart API error                   | Add, update and remove report errors in a live region; the page stays usable. A cart that cannot be read is shown as unavailable, never as empty, and is never replaced by a new one. |
+| Invalid webhook signature        | `401`, nothing invalidated. Missing secret → `503` so a misconfiguration is visible.                                                                                                  |
+| Unknown product handle           | Not-found page with `noindex` and status 200 ([ADR 5](decisions/0005-soft-404-for-streamed-pages.md)).                                                                                |
 
 ## Decisions
 
@@ -54,3 +54,7 @@ flowchart LR
 3. [One provider interface, a demo catalogue as the default](decisions/0003-commerce-provider-and-demo-mode.md)
 4. [A stateless demo cart in a cookie](decisions/0004-stateless-demo-cart.md)
 5. [Streamed 404s return 200 with noindex](decisions/0005-soft-404-for-streamed-pages.md)
+
+## Running more than one instance
+
+The cart needs no shared state, but the cache does. `revalidateTag` invalidates the cache of the instance that received the webhook; with the default in-memory and file-system cache, other instances keep serving their copy until it expires. Before scaling out, configure a shared cache handler (for example Redis) so a webhook reaches every instance. Regenerated pages are written to `.next/`, which is why the container's file system is writable.

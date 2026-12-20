@@ -1,36 +1,36 @@
 {
-  "measuredAt": "2026-12-20T11:42:59.745Z",
-  "method": "Playwright 5 runs per page (median), Pixel 7 emulation, 4x CPU slowdown, 150 ms RTT, 1.6 Mbps down, cache disabled, production build on localhost",
+  "measuredAt": "2026-12-20T12:00:55.324Z",
+  "method": "Playwright 3 runs per page (median), Pixel 7 emulation, 4x CPU slowdown, 150 ms RTT, 1.6 Mbps down, cache disabled, production build on localhost",
   "rows": [
     {
       "path": "/en-de",
       "ttfb": 150.90000000596046,
-      "fcp": 468,
-      "lcp": 468,
+      "fcp": 480,
+      "lcp": 480,
       "cls": 0,
       "tbt": 0,
-      "jsKb": 146.982421875,
-      "totalKb": 185.28125
+      "jsKb": 156.806640625,
+      "totalKb": 195.447265625
     },
     {
       "path": "/en-de/collections/all",
-      "ttfb": 150.7999999821186,
+      "ttfb": 150.80000001192093,
       "fcp": 452,
-      "lcp": 740,
+      "lcp": 748,
       "cls": 0,
       "tbt": 0,
-      "jsKb": 146.982421875,
-      "totalKb": 207.1953125
+      "jsKb": 156.806640625,
+      "totalKb": 217.36328125
     },
     {
       "path": "/de-de/products/washed-linen-duvet-cover",
-      "ttfb": 150.7999999821186,
-      "fcp": 460,
-      "lcp": 760,
+      "ttfb": 150.80000001192093,
+      "fcp": 456,
+      "lcp": 744,
       "cls": 0,
       "tbt": 0,
-      "jsKb": 153.904296875,
-      "totalKb": 195.0400390625
+      "jsKb": 163.8671875,
+      "totalKb": 205.404296875
     }
   ]
 }

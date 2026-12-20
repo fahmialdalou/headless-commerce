@@ -6,9 +6,9 @@
 
 | Page                                               | TTFB   | FCP    | LCP    | CLS | JS transferred | Total transferred |
 | -------------------------------------------------- | ------ | ------ | ------ | --- | -------------- | ----------------- |
-| Home `/en-de`                                      | 151 ms | 468 ms | 468 ms | 0   | 147 KB         | 185 KB            |
-| Collection `/en-de/collections/all`                | 151 ms | 452 ms | 740 ms | 0   | 147 KB         | 207 KB            |
-| Product `/de-de/products/washed-linen-duvet-cover` | 151 ms | 460 ms | 760 ms | 0   | 154 KB         | 195 KB            |
+| Home `/en-de`                                      | 151 ms | 480 ms | 480 ms | 0   | 157 KB         | 195 KB            |
+| Collection `/en-de/collections/all`                | 151 ms | 452 ms | 748 ms | 0   | 157 KB         | 217 KB            |
+| Product `/de-de/products/washed-linen-duvet-cover` | 151 ms | 456 ms | 744 ms | 0   | 164 KB         | 205 KB            |
 
 What these numbers are **not**:
 
@@ -25,7 +25,7 @@ CI runs the same script with three runs per page and fails if any page goes over
 | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | TTFB    | Catalogue pages are prerendered per market and served from the cache. The Storefront API is not on the request path ([ADR 1](decisions/0001-cache-components-and-partial-prerendering.md)).                                                                                                                                                            |
 | LCP     | The hero and the first product image use `preload` and `fetchPriority="high"`. Product cards above the fold use `loading="eager"` without preload, because several cards compete to be the LCP element.                                                                                                                                                |
-| CLS     | Every image has a fixed aspect-ratio box. No web fonts are loaded (system serif and sans stacks), so there is no font swap. The cart count is in a fixed slot whose fallback has the same size.                                                                                                                                                        |
+| CLS     | Every image has a fixed aspect-ratio box. No web fonts are loaded (system serif and sans stacks), so there is no font swap. The cart count sits in a fixed-width slot, and its fallback renders the same label with a placeholder count, so streaming it in does not move the header.                                                                  |
 | INP     | Only three small client components: the variant picker, the market menu (a native `<details>`), and the add-to-cart form. Quantity changes and removal are plain `<form>` server actions with no client component. (They are not a no-JavaScript fallback: the cart streams inside `<Suspense>`, and React needs a script to reveal streamed content.) |
-| JS      | No UI library, no state manager, no analytics. The 147 KB is the Next.js and React runtime.                                                                                                                                                                                                                                                            |
+| JS      | No UI library, no state manager, no analytics. Of the 157 KB, almost all is the Next.js and React runtime; the four client components (add to cart, cart lines, market menu, error page) add a few KB.                                                                                                                                                 |
 | Images  | `next/image` serves AVIF or WebP at the requested width. Shopify CDN images are allowed by host.                                                                                                                                                                                                                                                       |
