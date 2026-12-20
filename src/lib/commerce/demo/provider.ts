@@ -95,7 +95,9 @@ const minPrice = (product: DemoProduct, market: Market) =>
  * cookie just as it stores a Shopify cart id. Nothing is kept on the server between requests.
  */
 type EncodedLine = [variantId: string, quantity: number];
-export const MAX_LINE_QUANTITY = 20;
+export { MAX_LINE_QUANTITY } from '../../cart/limits';
+import { MAX_LINE_QUANTITY } from '../../cart/limits';
+const MAX_LINES = 50;
 
 export function encodeCart(lines: EncodedLine[]): string {
   return `demo-cart:${Buffer.from(JSON.stringify(lines)).toString('base64url')}`;
@@ -106,13 +108,21 @@ export function decodeCart(id: string): EncodedLine[] | null {
   try {
     const parsed: unknown = JSON.parse(Buffer.from(id.slice('demo-cart:'.length), 'base64url').toString('utf8'));
     if (!Array.isArray(parsed)) return null;
-    return parsed
-      .filter(
-        (line): line is EncodedLine =>
-          Array.isArray(line) && typeof line[0] === 'string' && Number.isInteger(line[1]) && (line[1] as number) > 0,
-      )
-      .filter(([variantId]) => findVariant(variantId) !== undefined)
-      .map(([variantId, quantity]) => [variantId, Math.min(quantity, MAX_LINE_QUANTITY)]);
+    const lines = new Map<string, number>();
+    for (const line of parsed.slice(0, MAX_LINES * 4)) {
+      if (
+        !Array.isArray(line) ||
+        typeof line[0] !== 'string' ||
+        !Number.isInteger(line[1]) ||
+        (line[1] as number) <= 0
+      ) {
+        continue;
+      }
+      const [variantId, quantity] = line as EncodedLine;
+      if (!findVariant(variantId)?.variant.available) continue;
+      lines.set(variantId, Math.min((lines.get(variantId) ?? 0) + quantity, MAX_LINE_QUANTITY));
+    }
+    return [...lines].slice(0, MAX_LINES);
   } catch {
     return null;
   }

@@ -75,3 +75,6 @@ export function negotiateMarket(acceptLanguage: string | null, country: string |
     (preferred === 'de' ? MARKETS[0] : DEFAULT_MARKET)
   );
 }
+
+/** EU and UK consumer prices are shown including VAT; US prices are shown before sales tax. */
+export const pricesIncludeTax = (market: Market) => market.country !== 'US';

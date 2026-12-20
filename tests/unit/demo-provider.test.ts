@@ -91,3 +91,14 @@ describe('demo cart errors are async', () => {
     await expect(result).rejects.toThrow(/sold out/);
   });
 });
+
+describe('forged demo cart cookies', () => {
+  it('merges duplicate lines, keeps the cap and drops sold-out variants', () => {
+    const forged = encodeCart([
+      [chalk!.id, 20],
+      [chalk!.id, 20],
+      [moss!.id, 1],
+    ]);
+    expect(decodeCart(forged)).toEqual([[chalk!.id, MAX_LINE_QUANTITY]]);
+  });
+});

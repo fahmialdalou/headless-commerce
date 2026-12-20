@@ -4,12 +4,14 @@ import type { Cart, Collection, CommerceProvider, Image, Product, ProductSummary
 import { storefrontFetch, StorefrontError, type StorefrontConfig } from './client';
 import {
   ALL_PRODUCTS_QUERY,
+  CART_BUYER_IDENTITY_MUTATION,
   CART_CREATE_MUTATION,
   CART_LINES_ADD_MUTATION,
   CART_LINES_REMOVE_MUTATION,
   CART_LINES_UPDATE_MUTATION,
   CART_QUERY,
   COLLECTION_PRODUCTS_QUERY,
+  COLLECTION_QUERY,
   COLLECTIONS_QUERY,
   PRODUCT_HANDLES_QUERY,
   PRODUCT_QUERY,
@@ -51,6 +53,7 @@ type ShopifyCart = {
   id: string;
   checkoutUrl: string;
   totalQuantity: number;
+  buyerIdentity: { countryCode: string | null } | null;
   cost: { subtotalAmount: Money; totalAmount: Money };
   lines: {
     nodes: Array<{
@@ -149,12 +152,14 @@ const ALL_SORT: Record<SortKey, { sortKey: string; reverse: boolean }> = {
 
 const context = (market: Market) => ({ country: market.country, language: market.language.toUpperCase() });
 
-function cartOrThrow(payload: CartPayload): Cart {
+function rawCartOrThrow(payload: CartPayload): ShopifyCart {
   if (payload.userErrors.length > 0 || !payload.cart) {
     throw new StorefrontError(payload.userErrors.map((error) => error.message).join('; ') || 'Cart update failed');
   }
-  return toCart(payload.cart);
+  return payload.cart;
 }
+
+const cartOrThrow = (payload: CartPayload): Cart => toCart(rawCartOrThrow(payload));
 
 export function createShopifyProvider(config: StorefrontConfig, fetchImpl: typeof fetch = fetch): CommerceProvider {
   const request = <T>(query: string, variables: Record<string, unknown>) =>
@@ -174,8 +179,12 @@ export function createShopifyProvider(config: StorefrontConfig, fetchImpl: typeo
       }));
     },
     async getCollection(handle, market) {
-      const collections = await this.getCollections(market);
-      return collections.find((collection) => collection.handle === handle) ?? null;
+      const data = await request<{
+        collection: (Omit<Collection, 'image'> & { image: ShopifyImage | null }) | null;
+      }>(COLLECTION_QUERY, { handle, ...context(market) });
+      const collection = data.collection;
+      if (!collection) return null;
+      return { ...collection, image: collection.image ? toImage(collection.image, collection.title) : null };
     },
     async getCollectionProducts(handle, market, sort) {
       if (handle === 'all') {
@@ -220,7 +229,15 @@ export function createShopifyProvider(config: StorefrontConfig, fetchImpl: typeo
     },
     async getCart(cartId, market) {
       const data = await request<{ cart: ShopifyCart | null }>(CART_QUERY, { cartId, ...context(market) });
-      return data.cart ? toCart(data.cart) : null;
+      if (!data.cart) return null;
+      if (data.cart.buyerIdentity?.countryCode === market.country) return toCart(data.cart);
+      // @inContext does not re-price an existing cart: its currency follows the buyer identity's country.
+      const updated = await request<{ cartBuyerIdentityUpdate: CartPayload }>(CART_BUYER_IDENTITY_MUTATION, {
+        cartId,
+        buyerIdentity: { countryCode: market.country },
+        ...context(market),
+      });
+      return cartOrThrow(updated.cartBuyerIdentityUpdate);
     },
     async createCart(market, lines) {
       const data = await request<{ cartCreate: CartPayload }>(CART_CREATE_MUTATION, {

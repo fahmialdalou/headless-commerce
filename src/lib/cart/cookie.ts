@@ -1,6 +1,7 @@
 import 'server-only';
 import { cookies } from 'next/headers';
 import { commerce } from '../commerce';
+import type { Cart } from '../commerce/types';
 import type { Market } from '../markets';
 
 export const CART_COOKIE = 'cart';
@@ -20,12 +21,15 @@ export async function writeCartId(id: string): Promise<void> {
   });
 }
 
-export async function getCurrentCart(market: Market) {
+/** `unavailable` means the backend failed, which is different from "no cart": the UI must not claim the cart is empty. */
+export type CurrentCart = { cart: Cart | null; unavailable: boolean };
+
+export async function getCurrentCart(market: Market): Promise<CurrentCart> {
   const id = await readCartId();
-  if (!id) return null;
+  if (!id) return { cart: null, unavailable: false };
   try {
-    return await commerce().getCart(id, market);
+    return { cart: await commerce().getCart(id, market), unavailable: false };
   } catch {
-    return null;
+    return { cart: null, unavailable: true };
   }
 }

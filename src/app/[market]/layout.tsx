@@ -27,12 +27,19 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export const viewport: Viewport = { themeColor: '#faf7f2' };
 
+function CartCount({ label, count }: { label: string; count: string }) {
+  return (
+    <>
+      {label} <span className="inline-block min-w-[4ch] text-left tabular-nums">({count})</span>
+    </>
+  );
+}
+
 async function CartLink({ market, label }: { market: Market; label: string }) {
-  const cart = await getCurrentCart(market);
-  const count = cart?.totalQuantity ?? 0;
+  const { cart, unavailable } = await getCurrentCart(market);
   return (
     <Link href={`/${market.slug}/cart`} className="text-sm tracking-wide uppercase" data-testid="cart-link">
-      {label} <span className="tabular-nums">({count})</span>
+      <CartCount label={label} count={unavailable ? '–' : String(cart?.totalQuantity ?? 0)} />
     </Link>
   );
 }
@@ -40,7 +47,8 @@ async function CartLink({ market, label }: { market: Market; label: string }) {
 export default async function RootLayout({ children }: LayoutProps<'/[market]'>) {
   const market = await currentMarket();
   const dictionary = getDictionary(market.language);
-  const collections = await getCollections(market.slug);
+  // Navigation is not worth an error page: if the catalogue is unreachable and the cache has expired, render without it.
+  const collections = await getCollections(market.slug).catch(() => []);
 
   return (
     <html lang={market.locale}>
@@ -74,7 +82,7 @@ export default async function RootLayout({ children }: LayoutProps<'/[market]'>)
               <Suspense
                 fallback={
                   <Link href={`/${market.slug}/cart`} className="text-sm tracking-wide uppercase">
-                    {dictionary.nav.cart}
+                    <CartCount label={dictionary.nav.cart} count="–" />
                   </Link>
                 }
               >

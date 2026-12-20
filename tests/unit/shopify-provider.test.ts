@@ -123,3 +123,41 @@ describe('Shopify provider', () => {
     expect(created.checkoutUrl).toContain('/cart/c/1');
   });
 });
+
+describe('Shopify cart across markets', () => {
+  const cart = (countryCode: string, currency: string) => ({
+    id: 'gid://shopify/Cart/1',
+    checkoutUrl: 'https://velorn.myshopify.com/cart/c/1',
+    totalQuantity: 1,
+    buyerIdentity: { countryCode },
+    cost: {
+      subtotalAmount: { amount: '28.0', currencyCode: currency },
+      totalAmount: { amount: '28.0', currencyCode: currency },
+    },
+    lines: { nodes: [] },
+  });
+  const gb = findMarket('en-gb')!;
+
+  it('moves the cart to the new country, because @inContext alone does not re-price it', async () => {
+    const { impl, calls } = fakeFetch(
+      { data: { cart: cart('DE', 'EUR') } },
+      { data: { cartBuyerIdentityUpdate: { cart: cart('GB', 'GBP'), userErrors: [] } } },
+    );
+    const result = await createShopifyProvider(config, impl).getCart('gid://shopify/Cart/1', gb);
+    expect(calls[1]?.body.query).toContain('cartBuyerIdentityUpdate');
+    expect(calls[1]?.body.variables).toMatchObject({ buyerIdentity: { countryCode: 'GB' }, country: 'GB' });
+    expect(result?.cost.totalAmount.currencyCode).toBe('GBP');
+  });
+
+  it('does not write when the country already matches', async () => {
+    const { impl, calls } = fakeFetch({ data: { cart: cart('GB', 'GBP') } });
+    await createShopifyProvider(config, impl).getCart('gid://shopify/Cart/1', gb);
+    expect(calls).toHaveLength(1);
+  });
+
+  it('looks a collection up by handle instead of scanning a list', async () => {
+    const { impl, calls } = fakeFetch({ data: { collection: null } });
+    expect(await createShopifyProvider(config, impl).getCollection('nope', gb)).toBeNull();
+    expect(calls[0]?.body.variables).toMatchObject({ handle: 'nope' });
+  });
+});

@@ -84,6 +84,9 @@ const CART = /* GraphQL */ `
     id
     checkoutUrl
     totalQuantity
+    buyerIdentity {
+      countryCode
+    }
     cost {
       subtotalAmount {
         ...MoneyFields
@@ -149,7 +152,7 @@ export const PRODUCT_QUERY = /* GraphQL */ `
 
 export const COLLECTIONS_QUERY = /* GraphQL */ `
   query Collections($country: CountryCode, $language: LanguageCode) @inContext(country: $country, language: $language) {
-    collections(first: 50, sortKey: TITLE) {
+    collections(first: 250, sortKey: TITLE) {
       nodes {
         handle
         title
@@ -304,6 +307,48 @@ export const CART_LINES_REMOVE_MUTATION = /* GraphQL */ `
   mutation CartLinesRemove($cartId: ID!, $lineIds: [ID!]!, $country: CountryCode, $language: LanguageCode)
   @inContext(country: $country, language: $language) {
     cartLinesRemove(cartId: $cartId, lineIds: $lineIds) {
+      cart {
+        ...CartFields
+      }
+      userErrors {
+        ...CartErrors
+      }
+    }
+  }
+  ${CART}
+  ${CART_ERRORS}
+  ${IMAGE}
+  ${MONEY}
+`;
+
+export const COLLECTION_QUERY = /* GraphQL */ `
+  query Collection($handle: String!, $country: CountryCode, $language: LanguageCode)
+  @inContext(country: $country, language: $language) {
+    collection(handle: $handle) {
+      handle
+      title
+      description
+      updatedAt
+      seo {
+        title
+        description
+      }
+      image {
+        ...ImageFields
+      }
+    }
+  }
+  ${IMAGE}
+`;
+
+export const CART_BUYER_IDENTITY_MUTATION = /* GraphQL */ `
+  mutation CartBuyerIdentityUpdate(
+    $cartId: ID!
+    $buyerIdentity: CartBuyerIdentityInput!
+    $country: CountryCode
+    $language: LanguageCode
+  ) @inContext(country: $country, language: $language) {
+    cartBuyerIdentityUpdate(cartId: $cartId, buyerIdentity: $buyerIdentity) {
       cart {
         ...CartFields
       }

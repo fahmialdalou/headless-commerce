@@ -26,6 +26,7 @@ const en = {
     adding: 'Adding…',
     soldOut: 'Sold out',
     added: 'Added to your cart.',
+    limit: 'You already have the maximum of 20 in your cart.',
     details: 'Details',
     related: 'You may also like',
     from: 'From',
@@ -39,13 +40,19 @@ const en = {
     empty: 'Your cart is empty.',
     continue: 'Continue shopping',
     subtotal: 'Subtotal',
-    taxesNote: 'Taxes and shipping are calculated at checkout.',
+    taxIncluded: 'Prices include VAT. Shipping is calculated at checkout.',
+    taxExcluded: 'Taxes and shipping are calculated at checkout.',
     checkout: 'Checkout',
     remove: 'Remove',
     decrease: 'Decrease quantity',
     increase: 'Increase quantity',
     items: (n: number) => (n === 1 ? '1 item' : `${String(n)} items`),
     error: 'The cart could not be updated. Please try again.',
+    updated: 'Cart updated.',
+    removed: 'Item removed from your cart.',
+    limit: 'The maximum per item is 20.',
+    unavailable: 'Your cart cannot be loaded right now. Your items are safe; please try again in a moment.',
+    quantity: 'Quantity',
   },
   checkout: {
     title: 'Demo checkout',
@@ -58,6 +65,7 @@ const en = {
     live: 'Connected to Shopify',
   },
   notFound: { title: 'Page not found', body: 'The page you are looking for does not exist.', back: 'Back to the shop' },
+  error: { title: 'Something went wrong', body: 'This page could not be loaded.', retry: 'Try again' },
 };
 
 export type Dictionary = typeof en;
@@ -95,6 +103,7 @@ const de: Dictionary = {
     adding: 'Wird hinzugefügt …',
     soldOut: 'Ausverkauft',
     added: 'Zum Warenkorb hinzugefügt.',
+    limit: 'Du hast bereits die Höchstmenge von 20 im Warenkorb.',
     details: 'Details',
     related: 'Das könnte dir auch gefallen',
     from: 'Ab',
@@ -108,13 +117,20 @@ const de: Dictionary = {
     empty: 'Dein Warenkorb ist leer.',
     continue: 'Weiter einkaufen',
     subtotal: 'Zwischensumme',
-    taxesNote: 'Inkl. MwSt., zzgl. Versand. Wird an der Kasse berechnet.',
+    taxIncluded: 'Inkl. MwSt., zzgl. Versand. Versand wird an der Kasse berechnet.',
+    taxExcluded: 'Steuern und Versand werden an der Kasse berechnet.',
     checkout: 'Zur Kasse',
     remove: 'Entfernen',
     decrease: 'Menge verringern',
     increase: 'Menge erhöhen',
     items: (n: number) => (n === 1 ? '1 Artikel' : `${String(n)} Artikel`),
     error: 'Der Warenkorb konnte nicht aktualisiert werden. Bitte versuche es erneut.',
+    updated: 'Warenkorb aktualisiert.',
+    removed: 'Artikel aus dem Warenkorb entfernt.',
+    limit: 'Die Höchstmenge pro Artikel ist 20.',
+    unavailable:
+      'Dein Warenkorb kann gerade nicht geladen werden. Deine Artikel sind sicher; bitte versuche es gleich noch einmal.',
+    quantity: 'Menge',
   },
   checkout: {
     title: 'Demo-Kasse',
@@ -130,6 +146,11 @@ const de: Dictionary = {
     title: 'Seite nicht gefunden',
     body: 'Die gesuchte Seite gibt es nicht.',
     back: 'Zurück zum Shop',
+  },
+  error: {
+    title: 'Etwas ist schiefgelaufen',
+    body: 'Diese Seite konnte nicht geladen werden.',
+    retry: 'Erneut versuchen',
   },
 };
 

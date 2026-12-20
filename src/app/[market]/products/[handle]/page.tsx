@@ -104,6 +104,7 @@ async function ProductDetails({ params }: Pick<PageProps<'/[market]/products/[ha
                 soldOut: dictionary.product.soldOut,
                 added: dictionary.product.added,
                 error: dictionary.cart.error,
+                limit: dictionary.product.limit,
                 regularPrice: dictionary.product.regularPrice,
                 salePrice: dictionary.product.salePrice,
               }}

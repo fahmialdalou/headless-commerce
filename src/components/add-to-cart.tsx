@@ -1,9 +1,10 @@
 'use client';
 
 import { useActionState, useMemo, useState } from 'react';
-import { addToCart, type AddToCartState } from '@/lib/cart/actions';
+import { addToCart, type CartActionState } from '@/lib/cart/actions';
 import type { Variant } from '@/lib/commerce/types';
 import { formatMoney } from '@/lib/money';
+import { useAnnouncement } from './use-announcement';
 
 type Labels = {
   addToCart: string;
@@ -11,6 +12,7 @@ type Labels = {
   soldOut: string;
   added: string;
   error: string;
+  limit: string;
   regularPrice: string;
   salePrice: string;
 };
@@ -39,7 +41,17 @@ export function AddToCart({
       ),
     [variants, selection],
   );
-  const [state, action, pending] = useActionState<AddToCartState, FormData>(addToCart, { status: 'idle', at: 0 });
+  const [state, action, pending] = useActionState<CartActionState, FormData>(addToCart, { status: 'idle', at: 0 });
+  const announcement = useAnnouncement(
+    state.status === 'added'
+      ? labels.added
+      : state.status === 'limit'
+        ? labels.limit
+        : state.status === 'error'
+          ? labels.error
+          : '',
+    state.at,
+  );
   const choosable = options.filter((option) => option.values.length > 1);
   const available = variant?.availableForSale ?? false;
   const onSale = variant?.compareAtPrice && Number(variant.compareAtPrice.amount) > Number(variant.price.amount);
@@ -102,8 +114,8 @@ export function AddToCart({
         >
           {!available ? labels.soldOut : pending ? labels.adding : labels.addToCart}
         </button>
-        <p role="status" className="min-h-6 text-sm" key={state.at}>
-          {state.status === 'added' ? labels.added : state.status === 'error' ? labels.error : ''}
+        <p role="status" className="min-h-6 text-sm">
+          {announcement}
         </p>
       </form>
     </div>
