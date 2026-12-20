@@ -2,7 +2,7 @@
 
 ## Reporting
 
-Please report vulnerabilities privately through GitHub's "Report a vulnerability" on this repository, not in public issues.
+Please report vulnerabilities privately through [GitHub security advisories](https://github.com/fahmialdalou/headless-commerce/security/advisories/new), not in public issues. Expect a first response within a week.
 
 ## Model
 
