@@ -71,7 +71,7 @@ Details, caching table and failure handling: [docs/architecture.md](docs/archite
 ```bash
 pnpm lint && pnpm typecheck && pnpm format:check
 pnpm test          # 43 unit tests: markets, money, demo provider and cart tampering, Shopify contract, webhooks, SEO
-pnpm build && pnpm test:e2e   # 24 Playwright tests incl. axe on desktop and mobile
+pnpm build && pnpm test:e2e   # 27 Playwright tests incl. axe and CSP checks on desktop and mobile
 pnpm measure       # lab performance with budgets (needs a running production server on :3100)
 pnpm check:shopify # live Storefront API contract check (mock.shop by default)
 docker compose up --build   # non-root container, no added capabilities
@@ -91,6 +91,7 @@ docker compose up --build   # non-root container, no added capabilities
 - **No real checkout in demo mode.** The checkout button goes to a page that says so. With Shopify connected it goes to Shopify Checkout with the same cart.
 - **Unknown products answer `200` with `noindex`**, not `404` ([ADR 5](docs/decisions/0005-soft-404-for-streamed-pages.md)).
 - **JavaScript is required.** Cart actions are plain server-action forms, but streamed sections are revealed by a script.
+- **The Content Security Policy allows inline scripts.** Nonces would force every page to render per request, which Partial Prerendering does not allow. The policy still blocks scripts and connections to other hosts, plugins, framing, `<base>` and form hijacking; an E2E test fails on any violation during the shopping flow.
 - **No search, accounts or customer reviews.** Those are separate Shopify APIs (Customer Account API, Search) and out of scope.
 - **Mock.shop returns CAD** regardless of `@inContext`, so its prices are not market-specific. A real store with Markets configured returns market prices.
 

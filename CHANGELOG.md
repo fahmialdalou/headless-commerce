@@ -2,6 +2,12 @@
 
 All notable changes are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Security
+
+- Content Security Policy for all pages, compatible with Partial Prerendering, with E2E tests that fail on any violation.
+
 ## [0.1.0] - 2026-12-20
 
 ### Added
