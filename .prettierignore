@@ -1,0 +1,6 @@
+.next
+coverage
+pnpm-lock.yaml
+test-results
+playwright-report
+AGENTS.md
